@@ -6,13 +6,27 @@ import { motion } from "framer-motion";
 import { signIn } from "next-auth/react";
 import { Check, Loader2 } from "lucide-react";
 
-export function SignInView({ callbackUrl }: { callbackUrl: string }) {
+export function SignInView({
+  callbackUrl,
+  demoEnabled = false,
+}: {
+  callbackUrl: string;
+  demoEnabled?: boolean;
+}) {
   const t = useTranslations("Account");
   const [loading, setLoading] = useState(false);
 
   function handleGoogleSignIn() {
     setLoading(true);
     signIn("google", { callbackUrl });
+  }
+
+  function handleDemoSignIn(role: "ADMIN" | "CUSTOMER") {
+    setLoading(true);
+    signIn("demo", {
+      role,
+      callbackUrl: role === "ADMIN" ? "/admin" : callbackUrl,
+    });
   }
 
   const benefits = [
@@ -76,6 +90,30 @@ export function SignInView({ callbackUrl }: { callbackUrl: string }) {
           )}
           {t("signInGoogle")}
         </button>
+
+        {demoEnabled && (
+          <div className="mt-6 border-t border-border pt-6">
+            <p className="text-center text-xs font-semibold uppercase tracking-wider text-muted">
+              {t("signInDemoTitle")}
+            </p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <button
+                onClick={() => handleDemoSignIn("ADMIN")}
+                disabled={loading}
+                className="rounded-full bg-accent px-4 py-3 text-sm font-bold text-accent-foreground transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70"
+              >
+                {t("signInDemoAdmin")}
+              </button>
+              <button
+                onClick={() => handleDemoSignIn("CUSTOMER")}
+                disabled={loading}
+                className="rounded-full border border-border px-4 py-3 text-sm font-bold transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70"
+              >
+                {t("signInDemoCustomer")}
+              </button>
+            </div>
+          </div>
+        )}
 
         <p className="mt-6 text-center text-xs text-muted">
           🔒 Захищено OAuth 2.0
