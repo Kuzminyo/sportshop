@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { restoreOrderStock } from "@/lib/orders";
+import { applyBonusOnStatusChange } from "@/lib/bonus";
 import {
   buildWebhookAck,
   verifyWebhookSignature,
@@ -73,6 +74,8 @@ export async function POST(req: Request) {
   // Restore stock for cancelled orders (only once)
   if (isDeclined && order.status !== "CANCELLED") {
     await restoreOrderStock(order.id);
+    // Return bonuses the customer spent on this order
+    await applyBonusOnStatusChange(order.id, "CANCELLED");
   }
 
   return NextResponse.json(buildWebhookAck(payload.orderReference));

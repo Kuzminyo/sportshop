@@ -4,6 +4,7 @@ import {
   providerForPaymentMethod,
   type PaymentMethod,
 } from "@/lib/payment-methods";
+import { maxBonusSpend, spendBonusForOrder } from "@/lib/bonus";
 
 const FREE_SHIPPING_THRESHOLD = 2000;
 const SHIPPING_COST = 80;
@@ -26,6 +27,8 @@ export type CreateOrderInput = {
   deliveryMethod: DeliveryMethod;
   paymentMethod: PaymentMethod;
   comment?: string;
+  /** Pay part of the order with bonuses (signed-in customers only) */
+  useBonus?: boolean;
   items: {
     variantId: string;
     quantity: number;
@@ -37,6 +40,7 @@ export type CreateOrderResult = {
   orderNumber: string;
   subtotal: number;
   shipping: number;
+  bonusUsed: number;
   total: number;
   paymentMethod: PaymentMethod;
   items: {
@@ -140,7 +144,17 @@ export async function createOrder(
       input.deliveryMethod === "pickup" || subtotal >= FREE_SHIPPING_THRESHOLD
         ? 0
         : SHIPPING_COST;
-    const total = subtotal + shipping;
+
+    // 3b. Bonus discount (deducted from the balance after the order exists)
+    let bonusUsed = 0;
+    if (input.useBonus && input.userId) {
+      const user = await tx.user.findUnique({
+        where: { id: input.userId },
+        select: { bonusBalance: true },
+      });
+      bonusUsed = maxBonusSpend(subtotal, user?.bonusBalance ?? 0);
+    }
+    const total = subtotal + shipping - bonusUsed;
 
     // 4. Decrement stock
     for (const item of input.items) {
@@ -160,6 +174,7 @@ export async function createOrder(
         status: "PENDING",
         subtotal,
         shipping,
+        bonusUsed,
         total,
         customerName: `${input.firstName} ${input.lastName}`.trim(),
         phone: input.phone,
@@ -190,11 +205,24 @@ export async function createOrder(
       },
     });
 
+    if (bonusUsed > 0 && input.userId) {
+      const spent = await spendBonusForOrder(tx, {
+        userId: input.userId,
+        orderId: order.id,
+        orderNumber,
+        amount: bonusUsed,
+      });
+      if (spent !== bonusUsed) {
+        throw new OrderError("INVALID_INPUT", "Недостатньо бонусів на рахунку");
+      }
+    }
+
     return {
       orderId: order.id,
       orderNumber: order.orderNumber,
       subtotal,
       shipping,
+      bonusUsed,
       total,
       paymentMethod: input.paymentMethod,
       items: orderItems.map((it) => ({

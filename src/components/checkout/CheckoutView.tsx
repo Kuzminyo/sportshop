@@ -10,6 +10,7 @@ import {
   ArrowRight,
   Check,
   CreditCard,
+  Gift,
   ShoppingBag,
   Truck,
   User,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useCart } from "@/store/cart";
+import { bonusForSubtotal, maxBonusSpend } from "@/lib/bonus-rules";
 import type { PaymentMethod } from "@/lib/payment-methods";
 import {
   type CheckoutFormData,
@@ -78,7 +80,11 @@ function mergeContactForm(
   };
 }
 
-async function callOrdersAPI(form: CheckoutFormData, items: { variantId: string; quantity: number }[]) {
+async function callOrdersAPI(
+  form: CheckoutFormData,
+  items: { variantId: string; quantity: number }[],
+  useBonus: boolean,
+) {
   return fetch("/api/orders", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -86,7 +92,7 @@ async function callOrdersAPI(form: CheckoutFormData, items: { variantId: string;
       email: form.email, firstName: form.firstName, lastName: form.lastName,
       phone: form.phone, city: form.city, branch: form.branch,
       deliveryMethod: form.deliveryMethod, paymentMethod: form.paymentMethod,
-      comment: form.comment || undefined, items,
+      comment: form.comment || undefined, items, useBonus,
     }),
   });
 }
@@ -94,6 +100,7 @@ async function callOrdersAPI(form: CheckoutFormData, items: { variantId: string;
 function useSubmitOrder(
   checkoutForm: CheckoutFormData,
   cartItems: { variantId: string; quantity: number }[],
+  useBonus: boolean,
   t: ReturnType<typeof useTranslations<"Checkout">>,
   setErrors: (e: Partial<Record<keyof CheckoutFormData, string>>) => void,
 ) {
@@ -108,7 +115,7 @@ function useSubmitOrder(
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const res = await callOrdersAPI(checkoutForm, cartItems);
+      const res = await callOrdersAPI(checkoutForm, cartItems, useBonus);
       const data = await res.json();
       if (!res.ok) {
         setSubmitError(data.message || data.error || "Помилка створення замовлення. Спробуйте ще раз.");
@@ -230,7 +237,7 @@ function CheckoutNavButtons({
   );
 }
 
-function useCheckoutState() {
+function useCheckoutState(bonusBalance: number | null) {
   const t = useTranslations("Checkout");
   const items = useCart((s) => s.items);
   const subtotal = useCart((s) => s.totalPrice());
@@ -257,6 +264,10 @@ function useCheckoutState() {
     return SHIPPING_COST;
   }, [checkoutForm.deliveryMethod, subtotal]);
 
+  const [useBonus, setUseBonus] = useState(false);
+  const bonusAvailable = maxBonusSpend(subtotal, bonusBalance ?? 0);
+  const bonusDiscount = useBonus ? bonusAvailable : 0;
+
   function update<K extends keyof CheckoutFormData>(key: K, value: CheckoutFormData[K]) {
     setForm((f) => {
       const next = { ...f, [key]: value };
@@ -278,13 +289,15 @@ function useCheckoutState() {
   }
   function goBack() { if (step > 0) setStep((step - 1) as Step); }
 
-  const { submitting, submitError, submit } = useSubmitOrder(checkoutForm, cartItems, t, setErrors);
+  const { submitting, submitError, submit } = useSubmitOrder(checkoutForm, cartItems, bonusDiscount > 0, t, setErrors);
 
-  return { t, step, checkoutForm, errors, submitting, submitError, shipping, subtotal, cartHydrated, items, update, goNext, goBack, submit };
+  const bonus = { balance: bonusBalance, available: bonusAvailable, discount: bonusDiscount, useBonus, setUseBonus };
+
+  return { t, step, checkoutForm, errors, submitting, submitError, shipping, subtotal, bonus, cartHydrated, items, update, goNext, goBack, submit };
 }
 
-export function CheckoutView() {
-  const { t, step, checkoutForm, errors, submitting, submitError, shipping, subtotal, cartHydrated, items, update, goNext, goBack, submit } = useCheckoutState();
+export function CheckoutView({ bonusBalance }: { bonusBalance: number | null }) {
+  const { t, step, checkoutForm, errors, submitting, submitError, shipping, subtotal, bonus, cartHydrated, items, update, goNext, goBack, submit } = useCheckoutState(bonusBalance);
 
   if (!cartHydrated || items.length === 0) {
     return (
@@ -352,7 +365,12 @@ export function CheckoutView() {
           />
         </div>
 
-        <OrderSummary subtotal={subtotal} shipping={shipping} total={subtotal + shipping} />
+        <OrderSummary
+          subtotal={subtotal}
+          shipping={shipping}
+          total={subtotal + shipping - bonus.discount}
+          bonus={bonus}
+        />
       </div>
     </div>
   );
@@ -458,10 +476,18 @@ function OrderSummary({
   subtotal,
   shipping,
   total,
+  bonus,
 }: {
   subtotal: number;
   shipping: number;
   total: number;
+  bonus: {
+    balance: number | null;
+    available: number;
+    discount: number;
+    useBonus: boolean;
+    setUseBonus: (v: boolean) => void;
+  };
 }) {
   const t = useTranslations("Checkout");
   const tCart = useTranslations("Cart");
@@ -526,7 +552,57 @@ function OrderSummary({
                 : `${shipping.toLocaleString("uk-UA")} ₴`}
             </dd>
           </div>
+          {bonus.discount > 0 && (
+            <div className="flex items-center justify-between">
+              <dt className="text-muted">{t("bonusDiscount")}</dt>
+              <dd className="font-semibold tabular-nums text-accent">
+                −{bonus.discount.toLocaleString("uk-UA")} ₴
+              </dd>
+            </div>
+          )}
         </dl>
+
+        {/* Bonuses: signed-in customers can spend them; guests get a hint */}
+        <div className="mt-5 rounded-xl border border-border bg-surface-2 p-4 text-sm">
+          {bonus.balance === null ? (
+            <p className="flex gap-2 text-muted">
+              <Gift size={16} className="mt-0.5 shrink-0 text-accent" />
+              <Link href="/account/signin?callbackUrl=/checkout" className="hover:text-accent">
+                {t("bonusSignIn")}
+              </Link>
+            </p>
+          ) : (
+            <>
+              {bonus.available > 0 && (
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={bonus.useBonus}
+                    onChange={(e) => bonus.setUseBonus(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-[var(--color-accent)]"
+                  />
+                  <span>
+                    <span className="font-semibold">{t("bonusUse")}</span>
+                    <span className="block text-xs text-muted">
+                      {t("bonusAvailable", {
+                        available: bonus.available,
+                        balance: bonus.balance,
+                      })}
+                    </span>
+                  </span>
+                </label>
+              )}
+              <p
+                className={`flex items-center gap-2 text-xs text-muted ${
+                  bonus.available > 0 ? "mt-3" : ""
+                }`}
+              >
+                <Gift size={14} className="shrink-0 text-accent" />
+                {t("bonusWillEarn", { amount: bonusForSubtotal(subtotal) })}
+              </p>
+            </>
+          )}
+        </div>
 
         <div className="my-5 h-px bg-border" />
 

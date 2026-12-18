@@ -39,6 +39,8 @@ export function SuccessView({
   subtotal,
   shipping,
   total,
+  bonusUsed = 0,
+  bonusEarned = 0,
   items,
   clearCartOnMount = true,
 }: {
@@ -52,10 +54,13 @@ export function SuccessView({
   subtotal: number;
   shipping: number;
   total: number;
+  bonusUsed?: number;
+  bonusEarned?: number;
   items: Item[];
   clearCartOnMount?: boolean;
 }) {
   const t = useTranslations("OrderSuccess");
+  const tAccount = useTranslations("Account");
   const clear = useCart((s) => s.clear);
   const payment = paymentDisplayFromProvider(paymentProvider);
   const isCard = payment.method === "card";
@@ -204,6 +209,14 @@ export function SuccessView({
                 : `${shipping.toLocaleString("uk-UA")} ₴`}
             </dd>
           </div>
+          {bonusUsed > 0 && (
+            <div className="flex items-center justify-between">
+              <dt className="text-muted">{tAccount("bonusUsed")}</dt>
+              <dd className="tabular-nums text-accent">
+                −{bonusUsed.toLocaleString("uk-UA")} ₴
+              </dd>
+            </div>
+          )}
           <div className="mt-3 flex items-end justify-between border-t border-border pt-3">
             <span className="text-sm uppercase tracking-wider text-muted">
               {t("total")}
@@ -212,6 +225,14 @@ export function SuccessView({
               {total.toLocaleString("uk-UA")} ₴
             </span>
           </div>
+          {bonusEarned > 0 && (
+            <div className="flex items-center justify-between pt-1">
+              <dt className="text-muted">{tAccount("bonusEarned")}</dt>
+              <dd className="font-semibold tabular-nums text-accent">
+                +{bonusEarned.toLocaleString("uk-UA")}
+              </dd>
+            </div>
+          )}
         </dl>
       </motion.div>
 

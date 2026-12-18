@@ -51,6 +51,8 @@ export default async function SuccessPage({
         subtotal={order.subtotal}
         shipping={order.shipping}
         total={order.total}
+        bonusUsed={order.bonusUsed}
+        bonusEarned={order.bonusEarned}
         items={order.items.map((it) => ({
           name: it.productName,
           slug: it.productSlug,

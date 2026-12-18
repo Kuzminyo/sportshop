@@ -16,6 +16,7 @@ import {
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { restoreOrderStock } from "@/lib/orders";
+import { applyBonusOnStatusChange } from "@/lib/bonus";
 import { paymentDisplayFromProvider } from "@/lib/payment-methods";
 import { sendEmail } from "@/lib/email/client";
 import { orderStatusEmail } from "@/lib/email/templates/orderStatus";
@@ -64,6 +65,11 @@ async function updateOrderStatus(formData: FormData) {
     where: { id: order.id },
     data: { status: status as ValidStatus },
   });
+
+  // Credit / return / revoke customer bonuses for the new status
+  if (order.status !== status) {
+    await applyBonusOnStatusChange(order.id, status as ValidStatus);
+  }
 
   // Notify customer about status change (skip raw PENDING)
   if (status !== "PENDING" && order.status !== status) {
@@ -206,6 +212,22 @@ export default async function AdminOrderDetailPage({
                       : `${order.shipping.toLocaleString("uk-UA")} ₴`}
                   </dd>
                 </div>
+                {order.bonusUsed > 0 && (
+                  <div className="flex items-center justify-between">
+                    <dt className="text-muted">Оплачено бонусами</dt>
+                    <dd className="tabular-nums text-accent">
+                      −{order.bonusUsed.toLocaleString("uk-UA")} ₴
+                    </dd>
+                  </div>
+                )}
+                {order.bonusEarned > 0 && (
+                  <div className="flex items-center justify-between">
+                    <dt className="text-muted">Нараховано бонусів</dt>
+                    <dd className="tabular-nums text-accent">
+                      +{order.bonusEarned.toLocaleString("uk-UA")}
+                    </dd>
+                  </div>
+                )}
                 <div className="flex items-end justify-between border-t border-border pt-3">
                   <span className="text-xs uppercase tracking-wider text-muted">
                     Разом

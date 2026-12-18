@@ -210,7 +210,12 @@
     "required": "Required field",
     "invalidEmail": "Invalid email",
     "invalidPhone": "Invalid phone",
-    "processing": "Processing..."
+    "processing": "Processing...",
+    "bonusUse": "Use bonuses",
+    "bonusAvailable": "{available} of {balance} bonuses available",
+    "bonusDiscount": "Bonuses",
+    "bonusWillEarn": "You will get +{amount} bonuses after delivery",
+    "bonusSignIn": "Sign in with Google to earn bonuses and see your order history"
   },
   "Reviews": {
     "title": "Reviews",
@@ -339,7 +344,22 @@
       "REFUNDED": "Refunded"
     },
     "viewOrder": "Details",
-    "itemsCount": "{count, plural, one {# item} other {# items}}"
+    "itemsCount": "{count, plural, one {# item} other {# items}}",
+    "bonusTitle": "Bonus balance",
+    "bonusBalanceHint": "bonuses · 1 bonus = ₴1",
+    "bonusRuleEarn": "{percent}% of the items total comes back as bonuses after delivery",
+    "bonusRuleSpend": "Bonuses can cover up to {percent}% of the items total",
+    "bonusHistory": "Bonus history",
+    "bonusHistoryEmpty": "No transactions yet",
+    "bonusType": {
+      "WELCOME": "Welcome",
+      "EARN": "Earned",
+      "SPEND": "Spent",
+      "REFUND": "Returned",
+      "REVOKE": "Revoked"
+    },
+    "bonusUsed": "Paid with bonuses",
+    "bonusEarned": "Bonuses earned"
   },
   "OrderSuccess": {
     "title": "Thank you for your order!",

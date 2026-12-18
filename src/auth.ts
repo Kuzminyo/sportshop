@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
+import { grantWelcomeBonus, linkGuestOrders } from "@/lib/bonus";
 
 /**
  * Auth.js (NextAuth v5) configuration.
@@ -41,6 +42,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: {
     signIn: "/account/signin",
   },
+  events: {
+    // First Google sign-in creates the user → welcome bonus
+    async createUser({ user }) {
+      if (user.id) await grantWelcomeBonus(user.id);
+    },
+  },
   callbacks: {
     async jwt({ token, user, account }) {
       if (user?.id) token.id = user.id;
@@ -56,6 +63,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
         if (dbUser) {
           token.id = dbUser.id;
+          // Guest orders placed with this email now belong to the account
+          await linkGuestOrders(dbUser.id, user.email);
           // Keep the DB in sync so the admin "Users" list shows the truth
           if (dbUser.role !== role) {
             await prisma.user.update({

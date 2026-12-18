@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { signOut } from "next-auth/react";
+import { BonusCard, type BonusTxRow } from "@/components/account/BonusCard";
 
 type OrderStatus =
   | "PENDING"
@@ -35,9 +36,15 @@ type OrderRow = {
 export function AccountView({
   user,
   orders,
+  bonus,
 }: {
   user: { name: string; email: string; image: string | null };
   orders: OrderRow[];
+  bonus: {
+    balance: number;
+    transactions: BonusTxRow[];
+    rules: { earnPercent: number; maxSpendPercent: number };
+  };
 }) {
   const t = useTranslations("Account");
   const locale = useLocale();
@@ -80,6 +87,9 @@ export function AccountView({
           <LogOut size={16} /> {t("signOut")}
         </button>
       </div>
+
+      {/* Bonus program */}
+      <BonusCard {...bonus} />
 
       {/* Orders heading */}
       <div className="mb-6 flex items-center justify-between">

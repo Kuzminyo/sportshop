@@ -210,7 +210,12 @@
     "required": "Обов'язкове поле",
     "invalidEmail": "Невірний email",
     "invalidPhone": "Невірний номер телефону",
-    "processing": "Обробка..."
+    "processing": "Обробка...",
+    "bonusUse": "Списати бонуси",
+    "bonusAvailable": "Доступно {available} з {balance} бонусів",
+    "bonusDiscount": "Бонуси",
+    "bonusWillEarn": "Після доставки нарахуємо +{amount} бонусів",
+    "bonusSignIn": "Увійдіть через Google, щоб отримувати бонуси та бачити історію замовлень"
   },
   "Reviews": {
     "title": "Відгуки",
@@ -339,7 +344,22 @@
       "REFUNDED": "Повернено"
     },
     "viewOrder": "Деталі",
-    "itemsCount": "{count, plural, one {# товар} few {# товари} many {# товарів} other {# товару}}"
+    "itemsCount": "{count, plural, one {# товар} few {# товари} many {# товарів} other {# товару}}",
+    "bonusTitle": "Бонусний рахунок",
+    "bonusBalanceHint": "бонусів · 1 бонус = 1 ₴",
+    "bonusRuleEarn": "{percent}% від суми товарів повертається бонусами після доставки",
+    "bonusRuleSpend": "Бонусами можна оплатити до {percent}% суми товарів",
+    "bonusHistory": "Історія бонусів",
+    "bonusHistoryEmpty": "Поки що немає операцій",
+    "bonusType": {
+      "WELCOME": "Привітальний",
+      "EARN": "Нараховано",
+      "SPEND": "Списано",
+      "REFUND": "Повернено",
+      "REVOKE": "Анульовано"
+    },
+    "bonusUsed": "Оплачено бонусами",
+    "bonusEarned": "Нараховано бонусів"
   },
   "OrderSuccess": {
     "title": "Дякуємо за замовлення!",

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { AccountView } from "@/components/account/AccountView";
+import { EARN_RATE, MAX_SPEND_SHARE } from "@/lib/bonus";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,18 @@ export default async function AccountPage({
     take: 30,
   });
 
+  const [bonusUser, bonusTransactions] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { bonusBalance: true },
+    }),
+    prisma.bonusTransaction.findMany({
+      where: { userId: session.user.id },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    }),
+  ]);
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:py-16">
       <AccountView
@@ -54,6 +67,20 @@ export default async function AccountPage({
           name: session.user.name ?? "",
           email: session.user.email ?? "",
           image: session.user.image ?? null,
+        }}
+        bonus={{
+          balance: bonusUser?.bonusBalance ?? 0,
+          rules: {
+            earnPercent: Math.round(EARN_RATE * 100),
+            maxSpendPercent: Math.round(MAX_SPEND_SHARE * 100),
+          },
+          transactions: bonusTransactions.map((b) => ({
+            id: b.id,
+            type: b.type,
+            amount: b.amount,
+            description: b.description,
+            createdAt: b.createdAt.toISOString(),
+          })),
         }}
         orders={orders.map((o) => ({
           id: o.id,

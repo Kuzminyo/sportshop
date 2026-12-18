@@ -43,6 +43,14 @@ enum PaymentStatus {
   EXPIRED
 }
 
+enum BonusType {
+  WELCOME // привітальний бонус за реєстрацію
+  EARN // нарахування за доставлене замовлення
+  SPEND // списання при оформленні замовлення
+  REFUND // повернення списаних бонусів (замовлення скасовано)
+  REVOKE // анулювання нарахованих бонусів (повернення товару)
+}
+
 // ============================================================
 // Auth (Auth.js / NextAuth + Prisma adapter)
 // ============================================================
@@ -53,13 +61,15 @@ model User {
   emailVerified DateTime?
   image         String?
   role          Role      @default(CUSTOMER)
+  bonusBalance  Int       @default(0) // поточний баланс бонусів (1 бонус = 1 ₴)
 
-  accounts  Account[]
-  sessions  Session[]
-  orders    Order[]
-  addresses Address[]
-  reviews   Review[]
-  cart      Cart?
+  accounts          Account[]
+  sessions          Session[]
+  orders            Order[]
+  addresses         Address[]
+  reviews           Review[]
+  cart              Cart?
+  bonusTransactions BonusTransaction[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -233,9 +243,11 @@ model Order {
   email       String
   status      OrderStatus @default(PENDING)
 
-  subtotal Int
-  shipping Int @default(0)
-  total    Int
+  subtotal    Int
+  shipping    Int @default(0)
+  bonusUsed   Int @default(0) // списано бонусів (знижка)
+  bonusEarned Int @default(0) // нараховано бонусів після доставки
+  total       Int // subtotal + shipping - bonusUsed
 
   // снимок данных доставки
   customerName   String
@@ -246,14 +258,32 @@ model Order {
   deliveryMethod String  @default("nova-poshta")
   comment        String?
 
-  items   OrderItem[]
-  payment Payment?
+  items             OrderItem[]
+  payment           Payment?
+  bonusTransactions BonusTransaction[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([userId])
   @@index([status])
+  @@index([email])
+}
+
+// Журнал руху бонусів: кожне нарахування/списання — окремий рядок
+model BonusTransaction {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderId     String?
+  order       Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  type        BonusType
+  amount      Int // + нарахування, − списання
+  description String?
+  createdAt   DateTime  @default(now())
+
+  @@unique([orderId, type]) // одна операція кожного типу на замовлення
+  @@index([userId])
 }
 
 model OrderItem {

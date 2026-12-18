@@ -21,6 +21,7 @@ const schema = z.object({
   deliveryMethod: z.enum(["np-branch", "np-courier", "ukrposhta", "pickup"]),
   paymentMethod: z.enum(PAYMENT_METHOD_VALUES),
   comment: z.string().optional(),
+  useBonus: z.boolean().optional(),
   items: z
     .array(
       z.object({
