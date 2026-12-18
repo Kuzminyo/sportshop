@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "db",
+      "type": "shell",
+      "command": "if nc -z localhost 51214; then echo 'DB is now running'; else npm run db:dev; fi",
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": { "regexp": "^$" },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Starting",
+          "endsPattern": "is now running"
+        }
+      },
+      "presentation": { "panel": "dedicated" }
+    },
+    {
+      "label": "dev",
+      "type": "shell",
+      "command": "npm run dev",
+      "dependsOn": "db",
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "panel": "dedicated", "focus": true }
+    }
+  ]
+}
