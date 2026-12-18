@@ -132,7 +132,7 @@ export default async function AdminDashboardPage({
                         {o.total.toLocaleString("uk-UA")} ₴
                       </td>
                       <td className="px-4 py-3">
-                        <StatusPill status={o.status} />
+                        <StatusPill status={o.status} paymentProvider={o.payment?.provider} />
                       </td>
                     </tr>
                   ))

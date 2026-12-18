@@ -113,6 +113,7 @@ export default async function AdminOrderDetailPage({
   if (!order) notFound();
 
   const t = await getTranslations("Admin");
+  const tPayment = await getTranslations("Account.paymentStatus");
 
   const deliveryLabel: Record<string, string> = {
     "np-branch": "Нова Пошта (відділення)",
@@ -153,7 +154,7 @@ export default async function AdminOrderDetailPage({
             )}
           </p>
         </div>
-        <StatusPill status={order.status} />
+        <StatusPill status={order.status} paymentProvider={order.payment?.provider} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -254,7 +255,10 @@ export default async function AdminOrderDetailPage({
                 name="orderNumber"
                 value={order.orderNumber}
               />
-              <StatusChanger currentStatus={order.status} />
+              <StatusChanger
+                currentStatus={order.status}
+                isCod={order.payment?.provider === "cod"}
+              />
             </form>
           </div>
 
@@ -307,7 +311,14 @@ export default async function AdminOrderDetailPage({
               <p className="text-xs text-muted">
                 Статус оплати:{" "}
                 <span className="text-foreground">
-                  {order.payment?.status ?? "—"}
+                  {order.payment
+                    ? tPayment(
+                        order.payment.status === "PENDING" &&
+                          order.payment.provider === "cod"
+                          ? "PENDING_COD"
+                          : order.payment.status,
+                      )
+                    : "—"}
                 </span>
               </p>
             </div>

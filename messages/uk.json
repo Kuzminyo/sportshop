@@ -275,7 +275,8 @@
       "statusUpdated": "Статус оновлено",
       "delivery": "Доставка",
       "payment": "Оплата",
-      "products": "Товари"
+      "products": "Товари",
+      "filterPending": "Нові"
     },
     "products": {
       "title": "Товари",
@@ -341,7 +342,8 @@
       "SHIPPED": "Відправлено",
       "DELIVERED": "Доставлено",
       "CANCELLED": "Скасовано",
-      "REFUNDED": "Повернено"
+      "REFUNDED": "Повернено",
+      "PENDING_COD": "Очікує обробки"
     },
     "viewOrder": "Деталі",
     "itemsCount": "{count, plural, one {# товар} few {# товари} many {# товарів} other {# товару}}",
@@ -359,7 +361,15 @@
       "REVOKE": "Анульовано"
     },
     "bonusUsed": "Оплачено бонусами",
-    "bonusEarned": "Нараховано бонусів"
+    "bonusEarned": "Нараховано бонусів",
+    "paymentStatus": {
+      "PENDING": "Очікує оплати",
+      "PENDING_COD": "Оплата при отриманні",
+      "APPROVED": "Оплачено",
+      "DECLINED": "Відхилено",
+      "REFUNDED": "Повернено",
+      "EXPIRED": "Термін минув"
+    }
   },
   "OrderSuccess": {
     "title": "Дякуємо за замовлення!",

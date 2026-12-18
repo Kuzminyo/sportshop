@@ -39,6 +39,7 @@ export default async function AdminOrdersPage({
     take: 100,
     include: {
       items: { select: { quantity: true } },
+      payment: { select: { provider: true } },
     },
   });
 
@@ -67,7 +68,11 @@ export default async function AdminOrdersPage({
                   : "bg-surface text-muted hover:bg-surface-2 hover:text-foreground"
               }`}
             >
-              {s === "all" ? t("orders.all") : tStatus(s)}
+              {s === "all"
+                ? t("orders.all")
+                : s === "PENDING"
+                  ? t("orders.filterPending")
+                  : tStatus(s)}
             </Link>
           );
         })}
@@ -128,7 +133,7 @@ export default async function AdminOrdersPage({
                       {o.total.toLocaleString("uk-UA")} ₴
                     </td>
                     <td className="px-4 py-3">
-                      <StatusPill status={o.status} />
+                      <StatusPill status={o.status} paymentProvider={o.payment?.provider} />
                     </td>
                     <td className="px-4 py-3 text-xs text-muted">
                       {o.createdAt.toLocaleDateString(

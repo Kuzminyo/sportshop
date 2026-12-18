@@ -275,7 +275,8 @@
       "statusUpdated": "Status updated",
       "delivery": "Delivery",
       "payment": "Payment",
-      "products": "Products"
+      "products": "Products",
+      "filterPending": "New"
     },
     "products": {
       "title": "Products",
@@ -341,7 +342,8 @@
       "SHIPPED": "Shipped",
       "DELIVERED": "Delivered",
       "CANCELLED": "Cancelled",
-      "REFUNDED": "Refunded"
+      "REFUNDED": "Refunded",
+      "PENDING_COD": "Awaiting processing"
     },
     "viewOrder": "Details",
     "itemsCount": "{count, plural, one {# item} other {# items}}",
@@ -359,7 +361,15 @@
       "REVOKE": "Revoked"
     },
     "bonusUsed": "Paid with bonuses",
-    "bonusEarned": "Bonuses earned"
+    "bonusEarned": "Bonuses earned",
+    "paymentStatus": {
+      "PENDING": "Awaiting payment",
+      "PENDING_COD": "Paid on delivery",
+      "APPROVED": "Paid",
+      "DECLINED": "Declined",
+      "REFUNDED": "Refunded",
+      "EXPIRED": "Expired"
+    }
   },
   "OrderSuccess": {
     "title": "Thank you for your order!",

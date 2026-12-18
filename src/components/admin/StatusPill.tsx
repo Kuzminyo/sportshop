@@ -19,13 +19,24 @@ const STYLES: Record<OrderStatus, string> = {
   REFUNDED: "bg-zinc-500/10 text-zinc-400 border-zinc-500/30",
 };
 
-export async function StatusPill({ status }: { status: OrderStatus }) {
+/**
+ * Cash-on-delivery orders are not waiting for a payment — they wait to be
+ * processed, so PENDING gets its own label for them.
+ */
+export async function StatusPill({
+  status,
+  paymentProvider,
+}: {
+  status: OrderStatus;
+  paymentProvider?: string | null;
+}) {
   const t = await getTranslations("Account.orderStatus");
+  const key = status === "PENDING" && paymentProvider === "cod" ? "PENDING_COD" : status;
   return (
     <span
       className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${STYLES[status]}`}
     >
-      {t(status)}
+      {t(key)}
     </span>
   );
 }

@@ -2,19 +2,28 @@
 
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
+import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 
 const STATUSES = [
-  { value: "PENDING", label: "PENDING" },
-  { value: "PAID", label: "PAID" },
-  { value: "PROCESSING", label: "PROCESSING" },
-  { value: "SHIPPED", label: "SHIPPED" },
-  { value: "DELIVERED", label: "DELIVERED" },
-  { value: "CANCELLED", label: "CANCELLED" },
-  { value: "REFUNDED", label: "REFUNDED" },
+  "PENDING",
+  "PAID",
+  "PROCESSING",
+  "SHIPPED",
+  "DELIVERED",
+  "CANCELLED",
+  "REFUNDED",
 ] as const;
 
-export function StatusChanger({ currentStatus }: { currentStatus: string }) {
+export function StatusChanger({
+  currentStatus,
+  isCod = false,
+}: {
+  currentStatus: string;
+  /** Cash on delivery: PENDING means "awaiting processing", not payment */
+  isCod?: boolean;
+}) {
+  const t = useTranslations("Account.orderStatus");
   const [status, setStatus] = useState(currentStatus);
 
   return (
@@ -26,8 +35,8 @@ export function StatusChanger({ currentStatus }: { currentStatus: string }) {
         className="w-full appearance-none rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition-colors focus:border-accent"
       >
         {STATUSES.map((s) => (
-          <option key={s.value} value={s.value}>
-            {s.label}
+          <option key={s} value={s}>
+            {t(s === "PENDING" && isCod ? "PENDING_COD" : s)}
           </option>
         ))}
       </select>

@@ -28,6 +28,7 @@ type OrderRow = {
   orderNumber: string;
   status: OrderStatus;
   total: number;
+  paymentProvider: string | null;
   createdAt: string;
   itemCount: number;
   previews: { id: string; name: string; image: string | null }[];
@@ -172,7 +173,11 @@ function OrderRow({
           <span className="font-display text-lg">
             {t("orderNumber", { number: order.orderNumber })}
           </span>
-          <StatusPill status={order.status} t={t} />
+          <StatusPill
+            status={order.status}
+            isCod={order.paymentProvider === "cod"}
+            t={t}
+          />
         </div>
         <p className="mt-1 text-xs text-muted">
           {formatted} ·{" "}
@@ -198,9 +203,11 @@ function OrderRow({
 
 function StatusPill({
   status,
+  isCod,
   t,
 }: {
   status: OrderStatus;
+  isCod: boolean;
   t: ReturnType<typeof useTranslations>;
 }) {
   const styles: Record<OrderStatus, string> = {
@@ -216,7 +223,7 @@ function StatusPill({
     <span
       className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${styles[status]}`}
     >
-      {t(`orderStatus.${status}`)}
+      {t(`orderStatus.${status === "PENDING" && isCod ? "PENDING_COD" : status}`)}
     </span>
   );
 }

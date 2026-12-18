@@ -87,6 +87,7 @@ export default async function AccountPage({
           orderNumber: o.orderNumber,
           status: o.status,
           total: o.total,
+          paymentProvider: o.payment?.provider ?? null,
           createdAt: o.createdAt.toISOString(),
           itemCount: o.items.reduce((s, i) => s + i.quantity, 0),
           previews: o.items.slice(0, 3).map((i) => ({
