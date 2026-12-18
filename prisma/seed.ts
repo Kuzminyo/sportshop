@@ -271,20 +271,11 @@ async function seedProducts(
   await chunkedCreateMany(prisma.productVariant, variants);
 }
 
-async function seedAdmin() {
-  await prisma.user.upsert({
-    where: { email: "admin@sportshop.local" },
-    update: { role: "ADMIN" },
-    create: { email: "admin@sportshop.local", name: "Admin", role: "ADMIN" },
-  });
-}
-
 async function main() {
   await clearData();
   const brandIds = await seedBrands();
   const categoryIds = await seedCategories();
   await seedProducts(brandIds, categoryIds);
-  await seedAdmin();
 }
 
 main()

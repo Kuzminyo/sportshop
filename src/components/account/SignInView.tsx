@@ -8,10 +8,10 @@ import { Check, Loader2 } from "lucide-react";
 
 export function SignInView({
   callbackUrl,
-  demoEnabled = false,
+  googleEnabled = true,
 }: {
   callbackUrl: string;
-  demoEnabled?: boolean;
+  googleEnabled?: boolean;
 }) {
   const t = useTranslations("Account");
   const [loading, setLoading] = useState(false);
@@ -19,14 +19,6 @@ export function SignInView({
   function handleGoogleSignIn() {
     setLoading(true);
     signIn("google", { callbackUrl });
-  }
-
-  function handleDemoSignIn(role: "ADMIN" | "CUSTOMER") {
-    setLoading(true);
-    signIn("demo", {
-      role,
-      callbackUrl: role === "ADMIN" ? "/admin" : callbackUrl,
-    });
   }
 
   const benefits = [
@@ -77,47 +69,27 @@ export function SignInView({
           ))}
         </ul>
 
-        {/* Google button */}
-        <button
-          onClick={handleGoogleSignIn}
-          disabled={loading}
-          className="mt-8 flex w-full items-center justify-center gap-3 rounded-full bg-foreground px-6 py-4 text-sm font-bold uppercase tracking-wider text-background transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70"
-        >
-          {loading ? (
-            <Loader2 size={18} className="animate-spin" />
-          ) : (
-            <GoogleLogo />
-          )}
-          {t("signInGoogle")}
-        </button>
-
-        {demoEnabled && (
-          <div className="mt-6 border-t border-border pt-6">
-            <p className="text-center text-xs font-semibold uppercase tracking-wider text-muted">
-              {t("signInDemoTitle")}
-            </p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <button
-                onClick={() => handleDemoSignIn("ADMIN")}
-                disabled={loading}
-                className="rounded-full bg-accent px-4 py-3 text-sm font-bold text-accent-foreground transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70"
-              >
-                {t("signInDemoAdmin")}
-              </button>
-              <button
-                onClick={() => handleDemoSignIn("CUSTOMER")}
-                disabled={loading}
-                className="rounded-full border border-border px-4 py-3 text-sm font-bold transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70"
-              >
-                {t("signInDemoCustomer")}
-              </button>
-            </div>
-          </div>
+        {/* Google button (only when Google OAuth is configured) */}
+        {googleEnabled && (
+          <button
+            onClick={handleGoogleSignIn}
+            disabled={loading}
+            className="mt-8 flex w-full items-center justify-center gap-3 rounded-full bg-foreground px-6 py-4 text-sm font-bold uppercase tracking-wider text-background transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70"
+          >
+            {loading ? (
+              <Loader2 size={18} className="animate-spin" />
+            ) : (
+              <GoogleLogo />
+            )}
+            {t("signInGoogle")}
+          </button>
         )}
 
-        <p className="mt-6 text-center text-xs text-muted">
-          🔒 Захищено OAuth 2.0
-        </p>
+        {googleEnabled && (
+          <p className="mt-6 text-center text-xs text-muted">
+            🔒 Захищено OAuth 2.0
+          </p>
+        )}
       </div>
     </motion.div>
   );

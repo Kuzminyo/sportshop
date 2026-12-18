@@ -1,6 +1,6 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { auth, isDemoLoginEnabled } from "@/auth";
+import { auth, isGoogleLoginEnabled } from "@/auth";
 import { SignInView } from "@/components/account/SignInView";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +36,7 @@ export default async function SignInPage({
     <div className="mx-auto max-w-md px-4 py-16 sm:px-6 lg:py-24">
       <SignInView
         callbackUrl={callbackUrl ?? "/account"}
-        demoEnabled={isDemoLoginEnabled()}
+        googleEnabled={isGoogleLoginEnabled()}
       />
     </div>
   );
